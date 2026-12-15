@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GlyphLauncher — Gesture &amp; S Pen Launcher for Android</title>
-  <meta name="description" content="A minimalist, 100% offline gesture launcher engineered for S Pen precision and one-handed thumb flow. Free in Black &amp; White." />
+  <title>ConfyUI — Gesture &amp; S Pen Launcher for Android</title>
+  <meta name="description" content="A minimalist, 100% offline gesture launcher built for any Android device, engineered for one-handed thumb flow and S Pen precision. Free in Black &amp; White." />
+  <link rel="icon" type="image/jpeg" href="./assets/logo.jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -82,15 +83,13 @@
       text-decoration: none;
     }
 
-    .logo-mark {
-      width: 18px;
-      height: 18px;
-      border: 1.5px solid var(--accent);
-      border-radius: 4px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.65rem;
+    .logo-img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      display: block;
     }
 
     .nav-links {
@@ -555,15 +554,15 @@
   <header>
     <div class="container nav-bar">
       <a href="#" class="logo">
-        <span class="logo-mark mono">G</span>
-        <span>GlyphLauncher</span>
+        <img src="./assets/logo.jpeg" alt="ConfyUI logo" class="logo-img" />
+        <span>ConfyUI</span>
       </a>
       <nav class="nav-links">
         <a href="#features">In Action</a>
         <a href="#install">Installation</a>
         <a href="#gestures">Gestures</a>
         <a href="#edition">Free vs Pro</a>
-        <a href="./GlyphLauncher-v1.0.apk" class="nav-dl mono" download>Download APK</a>
+        <a href="./ConfyUI-v1.0.apk" class="nav-dl mono" download>Download APK</a>
       </nav>
     </div>
   </header>
@@ -576,13 +575,13 @@
           <span class="kicker mono">Designed for S Pen &amp; One-Handed Flow</span>
           <h1>Sketch a letter. Spin the spiral. Launch anything.</h1>
           <p class="hero-lead">
-            A fast, 100% offline gesture launcher built for large displays like the Galaxy S25 Ultra. Draw any initial with your S Pen or thumb to summon matching apps in a continuous radial spiral—no typing, no folders, zero permissions.
+            A fast, 100% offline gesture launcher showcased on the Galaxy S23+ and built to run smoothly on any Android device. Draw any initial with your thumb or S Pen to summon matching apps in a continuous radial spiral—no typing, no folders, zero permissions.
           </p>
           <p class="hero-highlight">
             Apps inside the spiral automatically rank by usage frequency, placing your most-used app right at the top of the wheel every time.
           </p>
           <div class="hero-actions">
-            <a href="./GlyphLauncher-v1.0.apk" class="btn btn-primary" download>
+            <a href="./ConfyUI-v1.0.apk" class="btn btn-primary" download>
               Download Free APK (v1.0)
             </a>
             <a href="#install" class="btn btn-secondary">
@@ -590,7 +589,7 @@
             </a>
           </div>
           <div class="tech-strip mono">
-            <span>Android 8.0+</span>
+            <span>Any Android 8.0+</span>
             <span>·</span>
             <span>~4.5 MB</span>
             <span>·</span>
@@ -608,7 +607,7 @@
               </video>
             </div>
           </div>
-          <span class="device-caption mono">Stroke recognition &amp; radial spiral · S25 Ultra</span>
+          <span class="device-caption mono">Stroke recognition &amp; radial spiral · Galaxy S23+ (any Android)</span>
         </div>
       </div>
     </section>
@@ -619,7 +618,7 @@
         <div class="section-head">
           <span class="section-label mono">01 / Workflow in Motion</span>
           <h2>Everything within thumb and S Pen reach.</h2>
-          <p class="section-sub">Beyond letter sketching, GlyphLauncher keeps your daily essentials pinned and your full library one swipe away.</p>
+          <p class="section-sub">Beyond letter sketching, ConfyUI keeps your daily essentials pinned and your full library one swipe away.</p>
         </div>
 
         <div class="showcase-grid">
@@ -693,14 +692,14 @@
         <div class="section-head">
           <span class="section-label mono">02 / Setup Guide</span>
           <h2>How to install &amp; set as default UI</h2>
-          <p class="section-sub">Because GlyphLauncher is distributed directly as a signed APK without waiting on Play Store closed-testing queues, Android requires two quick one-time toggles.</p>
+          <p class="section-sub">Because ConfyUI is distributed directly as a signed APK without waiting on Play Store closed-testing queues, Android requires two quick one-time toggles.</p>
         </div>
 
         <div class="install-grid">
           <div class="install-step">
             <span class="step-badge mono">1. ALLOW UNKNOWN APPS</span>
             <h3>Enable APK installation in your browser</h3>
-            <p>Download <span class="mono" style="color: var(--text);">GlyphLauncher-v1.0.apk</span> and tap the downloaded file. Android will prompt you once to allow installs from that source:</p>
+            <p>Download <span class="mono" style="color: var(--text);">ConfyUI-v1.0.apk</span> and tap the downloaded file. Android will prompt you once to allow installs from that source:</p>
             <ol>
               <li>Tap <strong>Settings</strong> on the security prompt.</li>
               <li>Toggle on <strong>Allow from this source</strong> (Chrome, Samsung Internet, or My Files).</li>
@@ -711,12 +710,12 @@
 
           <div class="install-step">
             <span class="step-badge mono">2. SWITCH DEFAULT HOME UI</span>
-            <h3>Set GlyphLauncher as your Home app</h3>
-            <p>Installing the APK does not replace One UI automatically until you set it as your default launcher in system settings:</p>
+            <h3>Set ConfyUI as your Home app</h3>
+            <p>Installing the APK does not replace your current launcher automatically until you set it as your default home app in system settings:</p>
             <ol>
               <li>Open your phone's <strong>Settings</strong> app.</li>
               <li>Navigate to <strong>Apps &rarr; Choose default apps</strong>.</li>
-              <li>Tap <strong>Home app</strong> and select <strong>GlyphLauncher</strong>.</li>
+              <li>Tap <strong>Home app</strong> and select <strong>ConfyUI</strong>.</li>
             </ol>
             <div class="path-pill mono">Settings &rarr; Apps &rarr; Choose default apps &rarr; Home app</div>
           </div>
@@ -775,7 +774,7 @@
           </tr>
           <tr>
             <td class="g-trigger">Long press bottom corner fold</td>
-            <td class="g-result">Opens GlyphLauncher Settings (8-sample letter training, clock styles, and icon themes).</td>
+            <td class="g-result">Opens ConfyUI Settings (8-sample letter training, clock styles, and icon themes).</td>
           </tr>
         </table>
       </div>
@@ -803,7 +802,7 @@
                 <li><span>Pure Black &amp; White monochrome themes</span><span>Included</span></li>
               </ul>
             </div>
-            <a href="./GlyphLauncher-v1.0.apk" class="btn btn-secondary" download>Download Free APK</a>
+            <a href="./ConfyUI-v1.0.apk" class="btn btn-secondary" download>Download Free APK</a>
           </div>
 
           <div class="tier-card pro">
@@ -829,7 +828,7 @@
   </main>
 
   <footer class="container">
-    <span>GlyphLauncher — Built by <a href="https://github.com/Santirobm" target="_blank" rel="noopener">Santirobm</a></span>
+    <span>ConfyUI — Built by <a href="https://github.com/Santirobm" target="_blank" rel="noopener">Santirobm</a></span>
     <span><a href="./privacy.html">Privacy Policy</a></span>
   </footer>
 
