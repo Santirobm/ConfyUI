@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlyphLauncher — Draw to Launch for Android</title>
+  <meta name="description" content="Minimalist pure-OLED Android launcher built for S Pen and one-handed thumb gestures. 100% offline, zero tracking, free Black & White edition." />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --border: #222222;
+      --border-strong: #3a3a3a;
+      --fg: #ffffff;
+      --muted: #9a9a9a;
+      --subtle: #666666;
+      --radius: 14px;
+      --max-w: 1040px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid var(--fg);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--fg);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 88px 0 72px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 5px 12px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: clamp(38px, 5.5vw, 60px);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 34px;
+      font-weight: 400;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--fg);
+      color: var(--bg);
+      font-weight: 600;
+      font-size: 15px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--fg);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--fg);
+      font-weight: 500;
+      font-size: 14px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      transition: border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--fg);
+    }
+
+    .meta-line {
+      font-size: 13px;
+      color: var(--subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .hero-device {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 280px;
+      border: 1px solid var(--border-strong);
+      border-radius: 30px;
+      padding: 8px;
+      background: var(--surface);
+    }
+
+    .phone-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+
+    /* Sections */
+    section {
+      padding: 76px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      margin-bottom: 40px;
+      max-width: 640px;
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: clamp(26px, 3.6vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+
+    /* 3-Step How It Works */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--subtle);
+      letter-spacing: 0.08em;
+    }
+
+    .step-card h3 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .step-shot {
+      margin-top: auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+
+    .step-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Gesture Table */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      font-weight: 500;
+      background: #050505;
+    }
+
+    td {
+      font-size: 14.5px;
+    }
+
+    .gesture-name {
+      font-weight: 600;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .gesture-desc {
+      color: var(--muted);
+    }
+
+    /* Edition Notice */
+    .edition-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px;
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .edition-box h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .edition-box p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 620px;
+    }
+
+    .badge-free {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border: 1px solid var(--fg);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      background: var(--surface);
+    }
+
+    .faq-item h3 {
+      font-size: 15.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .faq-item p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a:hover {
+      color: var(--fg);
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        padding: 56px 0 56px;
+      }
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .edition-box {
+        grid-template-columns: 1fr;
+      }
+      .faq-list {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        gap: 14px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-mark">G</span>
+        <span>GlyphLauncher</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#gestures">Gestures</a>
+        <a href="#faq">FAQ</a>
+        <a href="./privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Pure OLED · S Pen &amp; One-Handed</span>
+          <h1>Draw a letter.<br />Open any app.</h1>
+          <p class="hero-sub">
+            A calm, high-contrast Android launcher designed for S Pen precision and effortless
+            one-handed thumb strokes. No cluttered pages, no folders, no cloud tracking.
+          </p>
+          <div class="cta-row">
+            <a class="btn-primary" href="./GlyphLauncher-v1.0.apk" download="GlyphLauncher-v1.0.apk">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download GlyphLauncher v1.0 (APK)
+            </a>
+            <a class="btn-secondary" href="#gestures">Gesture guide</a>
+          </div>
+          <div class="meta-line">
+            <span>Android 8.0+ (API 26–35)</span>
+            <span>·</span>
+            <span>R8 Release APK (~1.4 MB)</span>
+            <span>·</span>
+            <span>100% Offline</span>
+          </div>
+        </div>
+
+        <div class="hero-device">
+          <div class="phone-frame">
+            <img src="./assets/screen-hero.png" alt="GlyphLauncher pure OLED home canvas with a calligraphic letter stroke" loading="eager" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">How it works</p>
+          <h2>Three deliberate motions. Zero page hunting.</h2>
+          <p class="section-desc">
+            Every interaction happens directly under your thumb or S Pen tip, keeping the entire
+            screen quiet until you draw.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div>
+              <p class="step-num">01 / DRAW</p>
+              <h3>Sketch any letter on the open canvas</h3>
+              <p>
+                Write naturally anywhere on the home screen. A 120 FPS calligraphic ribbon follows
+                your thumb or S Pen and matches A–Z or # on-device.
+              </p>
+            </div>
+            <div class="step-shot">
+              <img src="./assets/screen-hero.png" alt="Drawing a calligraphic letter on the GlyphLauncher canvas" loading="lazy" />
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div>
+              <p class="step-num">02 / GLIDE</p>
+              <h3>Pick from the spiral radial menu</h3>
+              <p>
+                Matching apps appear in a usage-prioritized snail spiral right where you drew.
+                Pause briefly after drawing to glide straight onto your app without lifting.
+              </p>
+            </div>
+            <div class="step-shot">
+              <img src="./assets/screen-snail.png" alt="GlyphLauncher spiral radial app menu with top letter correction chips" loading="lazy" />
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div>
+              <p class="step-num">03 / TRAIN</p>
+              <h3>Teach your own handwriting</h3>
+              <p>
+                Draw any letter a few times in Settings to replace factory templates with your
+                exact stroke style. Stored locally as lightweight coordinates.
+              </p>
+            </div>
+            <div class="step-shot">
+              <img src="./assets/screen-train.png" alt="GlyphLauncher personal handwriting training screen" loading="lazy" />
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="gestures">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Quick gesture guide</p>
+          <h2>Built for muscle memory.</h2>
+          <p class="section-desc">
+            Every control is reachable with one hand and works identically with finger or S Pen.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Gesture</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="gesture-name">Draw A–Z or #</td>
+                <td class="gesture-desc">Opens the spiral menu with all apps starting with that letter, sorted by your most-used apps first.</td>
+              </tr>
+              <tr>
+                <td class="gesture-name">Top correction pill</td>
+                <td class="gesture-desc">Tap an alternative letter chip above the spiral to switch immediately and teach the recognizer your stroke automatically.</td>
+              </tr>
+              <tr>
+                <td class="gesture-name">Corner fold (tap / drag)</td>
+                <td class="gesture-desc">Tap or drag upward on the bottom corner fold to open the A–Z app list; drag horizontally left (←) for your last 6 recent apps; long-press for left-handed swap and favorites.</td>
+              </tr>
+              <tr>
+                <td class="gesture-name">Double-tap empty canvas</td>
+                <td class="gesture-desc">Opens the full A–Z app list immediately from anywhere on the blank screen, requiring zero special permissions.</td>
+              </tr>
+              <tr>
+                <td class="gesture-name">Long-press empty canvas</td>
+                <td class="gesture-desc">Launches the native Android wallpaper picker cleanly (if a radial menu is open, closes it first without accidental triggers).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="edition">
+      <div class="container">
+        <div class="edition-box">
+          <div>
+            <h3>100% Free Black &amp; White Edition</h3>
+            <p>
+              This release is completely free to download and use in its pure OLED monochrome
+              edition — no ads, no subscriptions, and no locked core gestures. A dedicated
+              <strong>Color Customization Pack</strong> is planned for a future update and will be
+              available soon.
+            </p>
+          </div>
+          <span class="badge-free">Free · OLED B&amp;W</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">FAQ</p>
+          <h2>Direct installation &amp; offline privacy.</h2>
+        </div>
+
+        <div class="faq-list">
+          <article class="faq-item">
+            <h3>How do I install the APK?</h3>
+            <p>
+              Download <strong>GlyphLauncher-v1.0.apk</strong> on your Android device, tap the
+              downloaded file, and allow installation from your browser if prompted. Then press the
+              Home button and select GlyphLauncher as your default home app.
+            </p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Does it send my gestures or app usage anywhere?</h3>
+            <p>
+              No. GlyphLauncher does not even request the <code>INTERNET</code> permission. All
+              handwriting recognition, personal templates, and usage sorting run 100% offline on
+              your device. Read the full <a href="./privacy.html" style="text-decoration: underline;">Privacy Policy</a>.
+            </p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Why does it not require Accessibility permissions?</h3>
+            <p>
+              GlyphLauncher intentionally avoids Accessibility services and invasive system
+              permissions. It only queries launchable apps so it can display and open them cleanly.
+            </p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Will it work on my phone?</h3>
+            <p>
+              Yes. It supports Android 8.0 through Android 15 (API 26–35), is minified with R8
+              (~1.4 MB), and works smoothly on both flagship S Pen devices and modest hardware.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>GlyphLauncher · Minimalist Gesture Launcher for Android</span>
+      <div class="footer-links">
+        <a href="./GlyphLauncher-v1.0.apk" download="GlyphLauncher-v1.0.apk">Download v1.0</a>
+        <a href="./privacy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
