@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unlock ConfyUI Pro — $5 Lifetime</title>
+  <link rel="icon" type="image/png" href="./assets/icon-confyui.png" />
+  <style>
+    body {
+      background: #060607; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif;
+      display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px;
+    }
+    .card {
+      max-width: 420px; width: 100%; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.03); border-radius: 8px; padding: 32px; text-align: center;
+    }
+    h1 { font-size: 1.5rem; font-weight: 500; margin-bottom: 8px; }
+    p { color: #9ca3af; font-size: 0.92rem; line-height: 1.5; margin-bottom: 24px; }
+    #key-box {
+      display: none; margin-top: 20px; padding: 16px; border: 1px solid #fff;
+      border-radius: 6px; background: #000;
+    }
+    .key-text { font-family: monospace; font-size: 1.15rem; letter-spacing: 0.05em; user-select: all; }
+    button.copy-btn {
+      margin-top: 12px; background: #fff; color: #060607; border: none; padding: 8px 16px;
+      border-radius: 4px; font-weight: 500; cursor: pointer;
+    }
+  </style>
+  <script src="https://www.paypal.com/sdk/js?client-id=BAA_CPqFwq_ApAD-cR9ny93ukFHi_CR1aDxpKtuZkM_ajqBpRzBxzSCn90yfmjGrzwRjZAfrCwvxiPTvRo&currency=USD&intent=capture"></script>
+</head>
+<body>
+  <div class="card">
+    <h1>ConfyUI Pro — $5 USD</h1>
+    <p>One-time payment. Unlocks custom HSV colors, 10 icon themes, Material You sync, and 6 fonts forever.</p>
+    <div id="paypal-button-container"></div>
+    <div id="key-box">
+      <div style="font-size: 0.8rem; color: #9ca3af; margin-bottom: 6px;">YOUR LICENSE KEY (SAVE THIS):</div>
+      <div class="key-text" id="license-output"></div>
+      <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('license-output').innerText)">Copy Key</button>
+    </div>
+  </div>
+
+  <script>
+    paypal.Buttons({
+      style: { color: 'white', shape: 'rect', label: 'pay' },
+      createOrder: (data, actions) => actions.order.create({
+        purchase_units: [{ description: 'ConfyUI Pro Lifetime License', amount: { value: '5.00' } }]
+      }),
+      onApprove: async (data, actions) => {
+        await actions.order.capture();
+        const res = await fetch('https://TU_WORKER_URL/claim-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderID: data.orderID })
+        });
+        const json = await res.json();
+        if (json.license_key) {
+          document.getElementById('paypal-button-container').style.display = 'none';
+          document.getElementById('license-output').innerText = json.license_key;
+          document.getElementById('key-box').style.display = 'block';
+        } else {
+          alert('Payment received, contact support with Order ID: ' + data.orderID);
+        }
+      }
+    }).render('#paypal-button-container');
+  </script>
+</body>
+</html>
