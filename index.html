@@ -557,12 +557,8 @@
       }
     }
 
-    .dl-counter strong {
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    a[href$="ConfyUI-v1.0.apk"] {
+    .dl-counter,
+    .dl-counter-sep {
       display: none !important;
     }
   </style>
@@ -614,7 +610,7 @@
             <span>Pure B&amp;W Base</span>
             <span>·</span>
             <span>Zero Tracking</span>
-            <span>·</span>
+            <span class="dl-counter-sep">·</span>
             <span class="dl-counter" aria-live="polite"><strong id="download-count">0</strong> Downloads</span>
           </div>
         </div>
