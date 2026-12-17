@@ -556,6 +556,11 @@
         padding: 48px 0 64px;
       }
     }
+
+    .dl-counter strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
@@ -605,6 +610,8 @@
             <span>Pure B&amp;W Base</span>
             <span>·</span>
             <span>Zero Tracking</span>
+            <span>·</span>
+            <span class="dl-counter" aria-live="polite"><strong id="download-count">0</strong> Downloads</span>
           </div>
         </div>
 
@@ -838,6 +845,7 @@
 
   <footer class="container">
     <span>ConfyUI — Built by <a href="https://github.com/Santirobm" target="_blank" rel="noopener">Santirobm</a></span>
+    <span>Support / Contact / Opinions: <a href="mailto:Santiagorobledo198@gmail.com">Santiagorobledo198@gmail.com</a></span>
     <span><a href="./privacy.html">Privacy Policy</a></span>
   </footer>
 
@@ -857,6 +865,62 @@
         videos.forEach((v) => observer.observe(v));
       } else {
         videos.forEach((v) => v.play().catch(() => {}));
+      }
+
+      const BASE_DOWNLOADS = 0;
+      const STORAGE_KEY = 'confyui_apk_downloads_v1';
+      const COUNTER_API = 'https://api.counterapi.dev/v1/confyui-launcher/apk-downloads';
+      const countEl = document.getElementById('download-count');
+      const downloadLinks = document.querySelectorAll('a[href$="ConfyUI-v1.0.apk"]');
+
+      if (countEl && downloadLinks.length > 0) {
+        const getLocalTotal = () => {
+          try {
+            const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '', 10);
+            return Number.isFinite(saved) && saved >= BASE_DOWNLOADS ? saved : BASE_DOWNLOADS;
+          } catch (_) {
+            return BASE_DOWNLOADS;
+          }
+        };
+
+        const saveLocalTotal = (val) => {
+          try {
+            localStorage.setItem(STORAGE_KEY, String(val));
+          } catch (_) {}
+        };
+
+        let currentTotal = getLocalTotal();
+        countEl.textContent = String(currentTotal);
+
+        fetch(COUNTER_API)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data && typeof data.count === 'number') {
+              currentTotal = Math.max(currentTotal, BASE_DOWNLOADS + data.count);
+              countEl.textContent = String(currentTotal);
+              saveLocalTotal(currentTotal);
+            }
+          })
+          .catch(() => {});
+
+        downloadLinks.forEach((link) => {
+          link.addEventListener('click', () => {
+            currentTotal += 1;
+            countEl.textContent = String(currentTotal);
+            saveLocalTotal(currentTotal);
+
+            fetch(COUNTER_API + '/up', { keepalive: true })
+              .then((res) => (res.ok ? res.json() : null))
+              .then((data) => {
+                if (data && typeof data.count === 'number') {
+                  currentTotal = Math.max(currentTotal, BASE_DOWNLOADS + data.count);
+                  countEl.textContent = String(currentTotal);
+                  saveLocalTotal(currentTotal);
+                }
+              })
+              .catch(() => {});
+          });
+        });
       }
     });
   </script>
