@@ -561,6 +561,12 @@
     .dl-counter-sep {
       display: none !important;
     }
+
+    .btn-obtainium {
+      font-size: 0.85rem;
+      padding: 10px 16px;
+      opacity: 0.88;
+    }
   </style>
 </head>
 <body>
@@ -576,7 +582,7 @@
         <a href="#install">Installation</a>
         <a href="#gestures">Gestures</a>
         <a href="#edition">Free vs Pro</a>
-        <a href="./ConfyUI-v1.0.apk" class="nav-dl mono" download>Download APK</a>
+        <a href="https://github.com/Santirobm/ConfyUI/releases/latest/download/ConfyUI.apk" class="nav-dl mono">Download APK</a>
       </nav>
     </div>
   </header>
@@ -595,8 +601,11 @@
             Apps inside the spiral automatically rank by usage frequency, placing your most-used app right at the top of the wheel every time.
           </p>
           <div class="hero-actions">
-            <a href="./ConfyUI-v1.0.apk" class="btn btn-primary" download>
-              Download Free APK (v1.0)
+            <a href="https://github.com/Santirobm/ConfyUI/releases/latest/download/ConfyUI.apk" class="btn btn-primary">
+              Download Free APK
+            </a>
+            <a href="obtainium://add/https://github.com/Santirobm/ConfyUI" class="btn btn-secondary btn-obtainium">
+              Install / Update with Obtainium
             </a>
             <a href="#install" class="btn btn-secondary">
               How to Install &amp; Switch UI
@@ -818,7 +827,7 @@
                 <li><span>Pure Black &amp; White monochrome themes</span><span>Included</span></li>
               </ul>
             </div>
-            <a href="./ConfyUI-v1.0.apk" class="btn btn-secondary" download>Download Free APK</a>
+            <a href="https://github.com/Santirobm/ConfyUI/releases/latest/download/ConfyUI.apk" class="btn btn-secondary">Download Free APK</a>
           </div>
 
           <div class="tier-card pro">
@@ -867,60 +876,24 @@
         videos.forEach((v) => v.play().catch(() => {}));
       }
 
-      const BASE_DOWNLOADS = 0;
-      const STORAGE_KEY = 'confyui_apk_downloads_v1';
-      const COUNTER_API = 'https://api.counterapi.dev/v1/confyui-launcher/apk-downloads';
       const countEl = document.getElementById('download-count');
-      const downloadLinks = document.querySelectorAll('a[href$="ConfyUI-v1.0.apk"]');
-
-      if (countEl && downloadLinks.length > 0) {
-        const getLocalTotal = () => {
-          try {
-            const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '', 10);
-            return Number.isFinite(saved) && saved >= BASE_DOWNLOADS ? saved : BASE_DOWNLOADS;
-          } catch (_) {
-            return BASE_DOWNLOADS;
-          }
-        };
-
-        const saveLocalTotal = (val) => {
-          try {
-            localStorage.setItem(STORAGE_KEY, String(val));
-          } catch (_) {}
-        };
-
-        let currentTotal = getLocalTotal();
-        countEl.textContent = String(currentTotal);
-
-        fetch(COUNTER_API)
+      if (countEl) {
+        fetch('https://api.github.com/repos/Santirobm/ConfyUI/releases', {
+          headers: { Accept: 'application/vnd.github+json' }
+        })
           .then((res) => (res.ok ? res.json() : null))
-          .then((data) => {
-            if (data && typeof data.count === 'number') {
-              currentTotal = Math.max(currentTotal, BASE_DOWNLOADS + data.count);
-              countEl.textContent = String(currentTotal);
-              saveLocalTotal(currentTotal);
-            }
+          .then((releases) => {
+            if (!Array.isArray(releases)) return;
+            const total = releases.reduce((sum, rel) => {
+              const assets = Array.isArray(rel.assets) ? rel.assets : [];
+              const apkDownloads = assets
+                .filter((a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk'))
+                .reduce((acc, a) => acc + (Number(a.download_count) || 0), 0);
+              return sum + apkDownloads;
+            }, 0);
+            countEl.textContent = String(total);
           })
           .catch(() => {});
-
-        downloadLinks.forEach((link) => {
-          link.addEventListener('click', () => {
-            currentTotal += 1;
-            countEl.textContent = String(currentTotal);
-            saveLocalTotal(currentTotal);
-
-            fetch(COUNTER_API + '/up', { keepalive: true })
-              .then((res) => (res.ok ? res.json() : null))
-              .then((data) => {
-                if (data && typeof data.count === 'number') {
-                  currentTotal = Math.max(currentTotal, BASE_DOWNLOADS + data.count);
-                  countEl.textContent = String(currentTotal);
-                  saveLocalTotal(currentTotal);
-                }
-              })
-              .catch(() => {});
-          });
-        });
       }
     });
   </script>
