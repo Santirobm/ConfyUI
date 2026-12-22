@@ -47,19 +47,38 @@
         purchase_units: [{ description: 'ConfyUI Pro Lifetime License', amount: { value: '5.00' } }]
       }),
       onApprove: async (data, actions) => {
+        const claimUrl = 'https://confyui-license.santiagorobledo198.workers.dev/claim-key';
         await actions.order.capture();
-        const res = await fetch('https://TU_WORKER_URL/claim-key', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orderID: data.orderID })
-        });
-        const json = await res.json();
-        if (json.license_key) {
-          document.getElementById('paypal-button-container').style.display = 'none';
-          document.getElementById('license-output').innerText = json.license_key;
-          document.getElementById('key-box').style.display = 'block';
-        } else {
-          alert('Payment received, contact support with Order ID: ' + data.orderID);
+
+        async function claimKey() {
+          const res = await fetch(claimUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderID: data.orderID })
+          });
+          let json = null;
+          try {
+            json = await res.json();
+          } catch (_) {}
+          return { ok: res.ok, status: res.status, json };
+        }
+
+        try {
+          let result = await claimKey();
+          if (!result.json || !result.json.license_key) {
+            await new Promise((r) => setTimeout(r, 1500));
+            result = await claimKey();
+          }
+          if (result.json && result.json.license_key) {
+            document.getElementById('paypal-button-container').style.display = 'none';
+            document.getElementById('license-output').innerText = result.json.license_key;
+            document.getElementById('key-box').style.display = 'block';
+          } else {
+            alert('Payment received! We could not display your key automatically. Please email Santiagorobledo198@gmail.com with Order ID: ' + data.orderID);
+          }
+        } catch (err) {
+          console.error('Claim key error:', err);
+          alert('Payment received! Please email Santiagorobledo198@gmail.com with Order ID: ' + data.orderID);
         }
       }
     }).render('#paypal-button-container');
